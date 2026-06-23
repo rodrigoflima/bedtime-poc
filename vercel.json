@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/generate-chapter.js": {
+      "maxDuration": 30
+    }
+  }
+}

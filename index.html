@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bedtime Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --book-accent: #5667B1;
+        --book-accent-container: #DFE2FF;
+        --book-background: #FCF8FF;
+        --on-book-accent: #FFFFFF;
+        --on-book-accent-container: #10194A;
+        --primary: #5667B1;
+        --on-primary: #FFFFFF;
+        --primary-container: #DFE2FF;
+        --on-primary-container: #10194A;
+        --secondary: #655879;
+        --secondary-container: #EBDDFF;
+        --on-secondary-container: #20182D;
+        --tertiary: #80583F;
+        --tertiary-container: #FFDCC9;
+        --on-tertiary-container: #2F1508;
+        --background: #FCF8FF;
+        --on-background: #1B1B21;
+        --surface: #FCF8FF;
+        --surface-container: #F0ECF4;
+        --surface-container-low: #F6F2FA;
+        --surface-container-lowest: #FFFFFF;
+        --on-surface: #1B1B21;
+        --on-surface-variant: #47464F;
+        --outline: #777680;
+        --outline-variant: #C8C5D0;
+        --title-font: "Nunito", system-ui, sans-serif;
+        --body-font: "Atkinson Hyperlegible", Arial, sans-serif;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 28px;
+        --radius-full: 999px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--on-background);
+        background:
+          radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--book-accent-container) 62%, transparent), transparent 28rem),
+          linear-gradient(180deg, var(--book-background), var(--background) 72%);
+        font-family: var(--body-font);
+        font-size: 16px;
+        line-height: 1.6;
+      }
+
+      button,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app {
+        min-height: 100vh;
+        padding-bottom: 140px;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 16px;
+        padding: 18px clamp(18px, 5vw, 56px);
+        background: color-mix(in srgb, var(--surface) 94%, transparent);
+        backdrop-filter: blur(16px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 auto;
+        place-items: center;
+        color: var(--on-book-accent);
+        background: var(--book-accent);
+        border-radius: var(--radius-full);
+      }
+
+      .mark svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .brand strong {
+        display: block;
+        font-family: var(--title-font);
+        font-size: 19px;
+        line-height: 1.15;
+      }
+
+      .brand span {
+        display: block;
+        overflow: hidden;
+        color: var(--on-surface-variant);
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .new-chat {
+        min-height: 40px;
+        padding: 0 16px;
+        color: var(--book-accent);
+        background: transparent;
+        border: 0;
+        border-radius: var(--radius-full);
+        font-weight: 700;
+      }
+
+      .sticky-config {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .config-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 36px;
+        padding: 0 12px;
+        color: var(--on-surface-variant);
+        background: var(--surface-container-low);
+        border-radius: var(--radius-full);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .config-pill strong {
+        color: var(--on-surface);
+      }
+
+      main {
+        width: min(920px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: clamp(32px, 6vw, 76px) 0 0;
+      }
+
+      .book-rail {
+        position: fixed;
+        top: 50%;
+        left: clamp(12px, 3vw, 34px);
+        z-index: 15;
+        display: grid;
+        gap: 12px;
+        transform: translateY(-50%);
+      }
+
+      .book-dot {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        color: var(--on-surface-variant);
+        background: var(--surface-container-low);
+        border: 0;
+        border-radius: var(--radius-full);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .book-dot.active {
+        color: var(--on-book-accent);
+        background: var(--book-accent);
+      }
+
+      .book-dot.add {
+        color: var(--book-accent);
+        background: transparent;
+      }
+
+      .intro {
+        max-width: 760px;
+      }
+
+      .assistant-line {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 18px;
+        color: var(--book-accent);
+        font-weight: 700;
+      }
+
+      .assistant-line span {
+        width: 10px;
+        height: 10px;
+        background: var(--tertiary);
+        border-radius: var(--radius-full);
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        font-family: var(--title-font);
+        letter-spacing: 0;
+      }
+
+      h1 {
+        max-width: 720px;
+        font-size: clamp(38px, 7vw, 64px);
+        line-height: 1.05;
+      }
+
+      .intro p {
+        max-width: 620px;
+        margin: 20px 0 0;
+        color: var(--on-surface-variant);
+        font-size: 18px;
+      }
+
+      .section {
+        margin-top: 52px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 16px;
+      }
+
+      .section-head h2 {
+        font-size: 23px;
+        line-height: 1.25;
+      }
+
+      .selection-note {
+        color: var(--on-surface-variant);
+        font-size: 14px;
+      }
+
+      .age-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .age {
+        min-height: 46px;
+        padding: 0 18px;
+        color: var(--on-surface);
+        background: transparent;
+        border: 0;
+        border-radius: var(--radius-full);
+        font-weight: 700;
+      }
+
+      .age span {
+        color: var(--on-surface-variant);
+        font-weight: 400;
+      }
+
+      .age.selected {
+        color: var(--on-book-accent-container);
+        background: var(--book-accent-container);
+        border-color: var(--book-accent);
+      }
+
+      .theme-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .theme {
+        padding: 0;
+        color: var(--on-surface);
+        background: transparent;
+        border: 0;
+        text-align: left;
+      }
+
+      .theme-image {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 1 / 1;
+        background: color-mix(in srgb, var(--book-accent-container) 46%, transparent);
+        border-radius: var(--radius-xl);
+      }
+
+      .theme-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .theme-image::after {
+        position: absolute;
+        inset: 0;
+        content: "";
+        border: 0 solid var(--book-accent);
+        border-radius: inherit;
+        transition: border-width 140ms ease;
+      }
+
+      .theme.selected .theme-image::after {
+        border-width: 4px;
+      }
+
+      .theme-text {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 2px 0;
+      }
+
+      .theme strong {
+        font-family: var(--title-font);
+        font-size: 17px;
+      }
+
+      .theme span {
+        color: var(--on-surface-variant);
+        font-size: 13px;
+      }
+
+      .quick-prompts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .quick {
+        min-height: 38px;
+        padding: 0 13px;
+        color: var(--on-surface-variant);
+        background: transparent;
+        border: 0;
+        border-radius: var(--radius-full);
+        font-size: 14px;
+      }
+
+      .story-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 50px;
+        color: var(--on-surface-variant);
+      }
+
+      .summary-token {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 38px;
+        padding: 0 13px;
+        background: color-mix(in srgb, var(--book-accent-container) 38%, var(--surface-container-low));
+        border-radius: var(--radius-full);
+      }
+
+      .summary-token strong {
+        color: var(--on-surface);
+      }
+
+      .result {
+        display: none;
+        position: relative;
+        margin-top: 54px;
+        padding-top: 36px;
+        border-top: 1px solid color-mix(in srgb, var(--outline-variant) 70%, transparent);
+      }
+
+      .result.visible {
+        display: block;
+      }
+
+      .chapter {
+        scroll-margin-top: 118px;
+        margin-bottom: 64px;
+      }
+
+      .user-prompt {
+        max-width: 680px;
+        margin: 0 0 28px auto;
+        color: var(--on-book-accent-container);
+        text-align: right;
+      }
+
+      .user-prompt span {
+        display: inline-block;
+        padding: 10px 15px;
+        background: var(--book-accent-container);
+        border-radius: var(--radius-xl) var(--radius-xl) var(--radius-sm) var(--radius-xl);
+      }
+
+      .story-output {
+        max-width: 760px;
+      }
+
+      .story-output h2 {
+        margin-bottom: 16px;
+        font-size: clamp(30px, 5vw, 46px);
+        line-height: 1.1;
+      }
+
+      .story-output p {
+        margin: 0 0 18px;
+        color: var(--on-surface);
+        font-size: 18px;
+        line-height: 1.78;
+      }
+
+      .story-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+        color: var(--on-surface-variant);
+      }
+
+      .story-meta span {
+        padding: 5px 10px;
+        background: var(--surface-container-low);
+        border-radius: var(--radius-full);
+        font-size: 13px;
+      }
+
+      .chapter-nav {
+        position: fixed;
+        top: 50%;
+        right: clamp(14px, 3vw, 34px);
+        z-index: 15;
+        display: none;
+        transform: translateY(-50%);
+      }
+
+      .chapter-nav.visible {
+        display: grid;
+        gap: 12px;
+      }
+
+      .chapter-dot {
+        width: 11px;
+        height: 11px;
+        padding: 0;
+        background: var(--outline-variant);
+        border: 0;
+        border-radius: var(--radius-full);
+      }
+
+      .chapter-dot.active {
+        background: var(--book-accent);
+      }
+
+      .helper-message {
+        display: none;
+        max-width: 760px;
+        margin-top: 18px;
+        color: var(--on-tertiary-container);
+        background: var(--tertiary-container);
+        padding: 14px 16px;
+        border-radius: var(--radius-lg);
+      }
+
+      .helper-message.visible {
+        display: block;
+      }
+
+      .composer-wrap {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 30;
+        padding: 18px 16px 22px;
+        background: linear-gradient(180deg, transparent, var(--background) 28%, var(--background));
+      }
+
+      .composer {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        width: min(860px, 100%);
+        margin: 0 auto;
+        padding: 10px 10px 10px 20px;
+        background: var(--surface-container-lowest);
+        border: 0;
+        border-radius: var(--radius-xl);
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 48px;
+        max-height: 132px;
+        padding: 12px 0;
+        resize: none;
+        color: var(--on-surface);
+        background: transparent;
+        border: 0;
+        outline: 0;
+        line-height: 1.5;
+      }
+
+      textarea::placeholder {
+        color: var(--on-surface-variant);
+      }
+
+      .send {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        align-self: end;
+        color: var(--on-book-accent);
+        background: var(--book-accent);
+        border: 0;
+        border-radius: var(--radius-full);
+      }
+
+      .send svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      @media (max-width: 760px) {
+        .topbar {
+          grid-template-columns: 1fr auto;
+        }
+
+        .sticky-config {
+          grid-column: 1 / -1;
+          justify-content: flex-start;
+          overflow-x: auto;
+          padding-bottom: 2px;
+        }
+
+        .new-chat {
+          display: none;
+        }
+
+        main {
+          width: min(100% - 24px, 920px);
+          padding-top: 28px;
+        }
+
+        .book-rail {
+          position: sticky;
+          top: 106px;
+          display: flex;
+          overflow-x: auto;
+          width: min(100% - 24px, 920px);
+          margin: 0 auto 14px;
+          transform: none;
+        }
+
+        .section {
+          margin-top: 40px;
+        }
+
+        .section-head {
+          display: grid;
+          gap: 4px;
+        }
+
+        .theme-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+        }
+
+        .chapter-nav {
+          right: 10px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .brand span {
+          max-width: 190px;
+        }
+
+        .theme-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .theme-image {
+          aspect-ratio: 16 / 10;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M18.4 15.4A7.1 7.1 0 0 1 8.6 5.6a8.2 8.2 0 1 0 9.8 9.8Z" fill="currentColor"></path>
+            </svg>
+          </div>
+          <div>
+            <strong>Bedtime</strong>
+            <span>Criador de histórias infantis</span>
+          </div>
+        </div>
+        <div class="sticky-config" aria-label="Configurações selecionadas">
+          <span class="config-pill">Livro <strong id="top-book">1</strong></span>
+          <span class="config-pill">Idade <strong id="top-age">4-5 anos</strong></span>
+          <span class="config-pill">Tema <strong id="top-theme">Dinossauros</strong></span>
+          <span class="config-pill">Tom <strong>Calmo</strong></span>
+        </div>
+        <button class="new-chat" type="button">Nova história</button>
+      </header>
+
+      <nav class="book-rail" id="book-rail" aria-label="Livros"></nav>
+
+      <main>
+        <section class="intro">
+          <div class="assistant-line"><span></span> Assistente Bedtime</div>
+          <h1>Crie uma história calma para hoje à noite.</h1>
+          <p>Escolha a idade da criança e um tema. Depois, escreva qualquer detalhe no chat para personalizar a aventura.</p>
+        </section>
+
+        <section class="section" aria-labelledby="age-title">
+          <div class="section-head">
+            <h2 id="age-title">Idade</h2>
+            <div class="selection-note">Selecionado: <strong id="age-summary">4-5 anos</strong></div>
+          </div>
+          <div class="age-row">
+            <button class="age" type="button"><strong>2-3</strong> <span>anos</span></button>
+            <button class="age selected" type="button"><strong>4-5</strong> <span>anos</span></button>
+            <button class="age" type="button"><strong>6-7</strong> <span>anos</span></button>
+            <button class="age" type="button"><strong>8+</strong> <span>anos</span></button>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="theme-title">
+          <div class="section-head">
+            <h2 id="theme-title">Tema</h2>
+            <div class="selection-note">Selecionado: <strong id="theme-summary">Dinossauros</strong></div>
+          </div>
+          <div class="theme-grid">
+            <button class="theme selected" type="button">
+              <div class="theme-image">
+                <img src="assets/themes/optimized/dinosaurs.jpg" alt="Ilustração de um dinossauro gentil em uma paisagem calma">
+              </div>
+              <div class="theme-text">
+                <strong>Dinossauros</strong>
+                <span>amizade</span>
+              </div>
+            </button>
+            <button class="theme" type="button">
+              <div class="theme-image">
+                <img src="assets/themes/optimized/space.jpg" alt="Ilustração espacial tranquila com lua, estrelas e foguete">
+              </div>
+              <div class="theme-text">
+                <strong>Espaço</strong>
+                <span>lua</span>
+              </div>
+            </button>
+            <button class="theme" type="button">
+              <div class="theme-image">
+                <img src="assets/themes/optimized/forest.jpg" alt="Ilustração de uma floresta encantada em clima de noite">
+              </div>
+              <div class="theme-text">
+                <strong>Floresta</strong>
+                <span>coragem</span>
+              </div>
+            </button>
+            <button class="theme" type="button">
+              <div class="theme-image">
+                <img src="assets/themes/optimized/magic.jpg" alt="Ilustração de magia suave com livro e estrelas em clima de noite">
+              </div>
+              <div class="theme-text">
+                <strong>Magia suave</strong>
+                <span>estrelas</span>
+              </div>
+            </button>
+            <button class="theme" type="button">
+              <div class="theme-image">
+                <img src="assets/themes/optimized/ocean.jpg" alt="Ilustração de oceano tranquilo ao luar com ondas e conchas">
+              </div>
+              <div class="theme-text">
+                <strong>Oceano</strong>
+                <span>conchas</span>
+              </div>
+            </button>
+            <button class="theme" type="button">
+              <div class="theme-image">
+                <img src="assets/themes/optimized/robots.jpg" alt="Ilustração de um robô gentil em ambiente aconchegante">
+              </div>
+              <div class="theme-text">
+                <strong>Robôs gentis</strong>
+                <span>cuidado</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="quick-prompts" aria-label="Sugestoes rapidas">
+            <button class="quick" type="button">com o nome Sofia</button>
+            <button class="quick" type="button">5 minutos de leitura</button>
+            <button class="quick" type="button">final bem sonolento</button>
+            <button class="quick" type="button">ensinar gentileza</button>
+          </div>
+        </section>
+
+        <section class="story-summary" aria-label="Resumo">
+          <span class="summary-token">Idade <strong id="summary-age-token">4-5 anos</strong></span>
+          <span class="summary-token">Tema <strong id="summary-theme-token">Dinossauros</strong></span>
+          <span class="summary-token">Tom <strong>Calmo</strong></span>
+          <span class="summary-token">Modo <strong>Livre ou guiado</strong></span>
+        </section>
+
+        <div class="helper-message" id="helper-message">
+          Escreva um pedido de história, por exemplo: "crie uma história sobre dragões gentis para dormir".
+        </div>
+
+        <section class="result" id="story-result" aria-live="polite">
+          <div id="chapters"></div>
+        </section>
+
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Navegação de capítulos"></nav>
+      </main>
+
+      <form class="composer-wrap" aria-label="Enviar mensagem">
+        <div class="composer">
+          <textarea rows="1" placeholder="Crie uma história de dinossauros para uma criança de 4-5 anos... ou digite qualquer tema de história"></textarea>
+          <button class="send" type="submit" aria-label="Criar história">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3.8 20.2 21 12 3.8 3.8 3 10.2 14 12 3 13.8l.8 6.4Z" fill="currentColor"></path>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      const ages = document.querySelectorAll(".age");
+      const themes = document.querySelectorAll(".theme");
+      const ageSummary = document.querySelector("#age-summary");
+      const themeSummary = document.querySelector("#theme-summary");
+      const ageToken = document.querySelector("#summary-age-token");
+      const themeToken = document.querySelector("#summary-theme-token");
+      const topBook = document.querySelector("#top-book");
+      const topAge = document.querySelector("#top-age");
+      const topTheme = document.querySelector("#top-theme");
+      const composer = document.querySelector("textarea");
+      const form = document.querySelector(".composer-wrap");
+      const result = document.querySelector("#story-result");
+      const chaptersEl = document.querySelector("#chapters");
+      const chapterNav = document.querySelector("#chapter-nav");
+      const bookRail = document.querySelector("#book-rail");
+      const helperMessage = document.querySelector("#helper-message");
+      const STORAGE_KEY = "bedtime.books.v1";
+      const ACTIVE_BOOK_KEY = "bedtime.activeBook.v1";
+      const bookPalettes = [
+        {
+          accent: "#5667B1",
+          container: "#DFE2FF",
+          background: "#FCF8FF",
+          onAccent: "#FFFFFF",
+          onContainer: "#10194A"
+        },
+        {
+          accent: "#7A638F",
+          container: "#EBDDFF",
+          background: "#FDF7FF",
+          onAccent: "#FFFFFF",
+          onContainer: "#20182D"
+        },
+        {
+          accent: "#80583F",
+          container: "#FFDCC9",
+          background: "#FFF8F4",
+          onAccent: "#FFFFFF",
+          onContainer: "#2F1508"
+        },
+        {
+          accent: "#4F6F63",
+          container: "#D1E8DC",
+          background: "#F7FCF8",
+          onAccent: "#FFFFFF",
+          onContainer: "#092016"
+        },
+        {
+          accent: "#6E5D2E",
+          container: "#F5E2A8",
+          background: "#FFFBEA",
+          onAccent: "#FFFFFF",
+          onContainer: "#241A00"
+        },
+        {
+          accent: "#5F6676",
+          container: "#DDE4F2",
+          background: "#F8FAFF",
+          onAccent: "#FFFFFF",
+          onContainer: "#1B1F2A"
+        }
+      ];
+      const books = loadBooks();
+      let activeBookId = "";
+
+      const storyBank = {
+        "Dinossauros": {
+          title: "O dinossauro que guardava a lua",
+          place: "um vale azulzinho onde as folhas balançavam bem devagar",
+          friend: "Tito, um dinossauro pequeno de passos macios",
+          object: "uma pedrinha brilhante que parecia um pedaço da lua",
+          lesson: "cuidar de alguém também pode ser feito em silêncio",
+          ending: "Tito bocejou, encostou a cabecinha na grama e dormiu ouvindo o vento contar baixinho: amanhã tem mais."
+        },
+        "Espaço": {
+          title: "A estrela que queria ouvir uma história",
+          place: "um céu tranquilo cheio de planetas redondos e luzes pequenas",
+          friend: "Nina, uma astronauta de pijama e voz baixinha",
+          object: "uma estrela curiosa que piscava sempre que alguém dizia boa noite",
+          lesson: "até as viagens mais longas ficam leves quando vamos com calma",
+          ending: "A nave apagou suas luzes uma por uma, e Nina fechou os olhos enquanto a estrela guardava seu sonho."
+        },
+        "Floresta": {
+          title: "O caminho das folhas sonolentas",
+          place: "uma floresta macia, com árvores redondas e uma trilha iluminada",
+          friend: "Lia, que caminhava segurando uma lanterna pequenina",
+          object: "uma porta escondida em uma árvore muito antiga",
+          lesson: "coragem é dar um passo de cada vez",
+          ending: "Quando a porta se abriu, havia só um cobertor quentinho e o cheiro bom de noite tranquila."
+        },
+        "Magia suave": {
+          title: "O livro que acendia estrelas",
+          place: "um quarto quieto perto da janela, onde o céu parecia escutar",
+          friend: "Caio, que lia devagar para não acordar os travesseiros",
+          object: "um livro que soltava pontinhos de luz a cada página virada",
+          lesson: "a imaginação cresce melhor quando encontra descanso",
+          ending: "As estrelas voltaram para dentro do livro, e Caio dormiu com uma página feliz guardada no coração."
+        },
+        "Oceano": {
+          title: "A concha que cantava baixinho",
+          place: "uma praia calma, com ondas pequenas desenhando linhas na areia",
+          friend: "Mila, que escutava o mar como quem escuta uma canção",
+          object: "uma concha rosada que sabia cantar quase sem fazer barulho",
+          lesson: "nem toda aventura precisa correr; algumas chegam na beira dos pés",
+          ending: "O mar diminuiu a voz, a concha ficou quentinha na mão de Mila, e a noite cobriu tudo com azul."
+        },
+        "Robôs gentis": {
+          title: "O robô que aprendia a dar boa noite",
+          place: "uma oficina aconchegante com luz dourada e peças bem arrumadas",
+          friend: "Bip, um robô pequeno com coração de luz",
+          object: "um livrinho de capa azul chamado Manual do Sono Feliz",
+          lesson: "gentileza é perceber o que deixa o outro confortável",
+          ending: "Bip desligou seus botões devagar, deixou uma estrelinha acesa no canto e sussurrou: modo sonho ativado."
+        }
+      };
+
+      ages.forEach((age) => {
+        age.addEventListener("click", () => {
+          ages.forEach((item) => item.classList.remove("selected"));
+          age.classList.add("selected");
+          const value = `${age.querySelector("strong").textContent} anos`;
+          ageSummary.textContent = value;
+          ageToken.textContent = value;
+          topAge.textContent = value;
+          updatePrompt();
+        });
+      });
+
+      themes.forEach((theme) => {
+        theme.addEventListener("click", () => {
+          themes.forEach((item) => item.classList.remove("selected"));
+          theme.classList.add("selected");
+          const value = theme.querySelector("strong").textContent;
+          themeSummary.textContent = value;
+          themeToken.textContent = value;
+          topTheme.textContent = value;
+          updatePrompt();
+        });
+      });
+
+      document.querySelectorAll(".quick").forEach((quick) => {
+        quick.addEventListener("click", () => {
+          const value = quick.textContent.trim();
+          composer.value = composer.value ? `${composer.value} ${value}.` : `${value}.`;
+          composer.focus();
+        });
+      });
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        generateStory();
+      });
+
+      composer.addEventListener("input", () => {
+        composer.style.height = "auto";
+        composer.style.height = `${composer.scrollHeight}px`;
+      });
+
+      composer.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          generateStory();
+        }
+      });
+
+      document.querySelector(".new-chat").addEventListener("click", () => {
+        createBook();
+      });
+
+      if (books.length) {
+        const savedActiveBookId = loadActiveBookId();
+        activeBookId = books.some((book) => book.id === savedActiveBookId) ? savedActiveBookId : books[0].id;
+        renderActiveBook();
+        renderBooks();
+        updatePrompt();
+      } else {
+        createBook();
+      }
+
+      function createBook() {
+        const nextNumber = books.length + 1;
+        const book = {
+          id: `book-${Date.now()}-${nextNumber}`,
+          number: nextNumber,
+          title: `Livro ${nextNumber}`,
+          palette: bookPalettes[(nextNumber - 1) % bookPalettes.length],
+          chapters: []
+        };
+        books.push(book);
+        activeBookId = book.id;
+        composer.value = "";
+        composer.style.height = "auto";
+        saveState();
+        renderActiveBook();
+        renderBooks();
+        updatePrompt();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function getActiveBook() {
+        return books.find((book) => book.id === activeBookId);
+      }
+
+      function switchBook(bookId) {
+        activeBookId = bookId;
+        composer.value = "";
+        composer.style.height = "auto";
+        saveState();
+        renderActiveBook();
+        renderBooks();
+        updatePrompt();
+        scrollToLatestChapter();
+      }
+
+      function renderBooks() {
+        bookRail.innerHTML = "";
+        const activeBook = getActiveBook();
+        topBook.textContent = activeBook ? activeBook.number : "1";
+        applyBookPalette(activeBook);
+        books.forEach((book) => {
+          const button = document.createElement("button");
+          button.className = `book-dot${book.id === activeBookId ? " active" : ""}`;
+          button.type = "button";
+          button.textContent = book.number;
+          button.setAttribute("aria-label", `Abrir ${book.title}`);
+          button.addEventListener("click", () => switchBook(book.id));
+          bookRail.appendChild(button);
+        });
+
+        const add = document.createElement("button");
+        add.className = "book-dot add";
+        add.type = "button";
+        add.textContent = "+";
+        add.setAttribute("aria-label", "Criar novo livro");
+        add.addEventListener("click", createBook);
+        bookRail.appendChild(add);
+      }
+
+      function applyBookPalette(book) {
+        const palette = book && book.palette ? book.palette : bookPalettes[0];
+        const root = document.documentElement;
+        root.style.setProperty("--book-accent", palette.accent);
+        root.style.setProperty("--book-accent-container", palette.container);
+        root.style.setProperty("--book-background", palette.background || "#FCF8FF");
+        root.style.setProperty("--on-book-accent", palette.onAccent);
+        root.style.setProperty("--on-book-accent-container", palette.onContainer);
+      }
+
+      function renderActiveBook() {
+        const book = getActiveBook();
+        chaptersEl.innerHTML = "";
+        chapterNav.innerHTML = "";
+
+        if (!book || !book.chapters.length) {
+          result.classList.remove("visible");
+          chapterNav.classList.remove("visible");
+          return;
+        }
+
+        book.chapters.forEach((story) => renderChapter(story, book));
+        result.classList.add("visible");
+        renderTimeline();
+      }
+
+      function scrollToLatestChapter() {
+        const book = getActiveBook();
+        if (!book || !book.chapters.length) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        const latest = book.chapters[book.chapters.length - 1];
+        document.querySelector(`#${getChapterId(book, latest)}`).scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function updatePrompt() {
+        const age = ageToken.textContent;
+        const theme = themeToken.textContent.toLowerCase();
+        const book = getActiveBook();
+        if (book && book.chapters.length) {
+          composer.placeholder = `Continue o capítulo ${book.chapters.length + 1} do ${book.title}: adicione um novo acontecimento, personagem ou emoção...`;
+          return;
+        }
+        composer.placeholder = `Crie o primeiro capítulo deste livro: história de ${theme} para uma criança de ${age}...`;
+      }
+
+      async function generateStory() {
+        const age = ageToken.textContent;
+        const selectedTheme = themeToken.textContent;
+        const typedRequest = composer.value.trim();
+        const request = typedRequest || `Crie uma história de ${selectedTheme.toLowerCase()} para uma criança de ${age}.`;
+        const freeTheme = typedRequest ? extractFreeTheme(typedRequest) : "";
+
+        if (typedRequest && !isStoryRequest(typedRequest)) {
+          helperMessage.classList.add("visible");
+          helperMessage.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        helperMessage.classList.remove("visible");
+        const theme = freeTheme || selectedTheme;
+        const details = parseDetails(request);
+        const seed = storyBank[theme] || makeFreeSeed(theme);
+        const profile = getAgeProfile(age, details);
+        const book = getActiveBook();
+        const chapterNumber = book.chapters.length + 1;
+        const generated = await generateWithApi({
+          book,
+          chapterNumber,
+          request,
+          age,
+          theme,
+          profile
+        });
+        const previousChapter = book.chapters[book.chapters.length - 1];
+        const localParagraphs = buildStory(seed, details, age, profile, chapterNumber, previousChapter);
+        const story = {
+          number: chapterNumber,
+          request,
+          age,
+          theme,
+          minutes: profile.minutes,
+          title: generated && generated.title ? generated.title : buildChapterTitle(seed, details, chapterNumber),
+          paragraphs: generated && generated.paragraphs ? generated.paragraphs : localParagraphs,
+          summary: generated && generated.summary ? generated.summary : localParagraphs.slice(-2).join(" "),
+          source: generated ? "api" : "local"
+        };
+
+        book.chapters.push(story);
+        if (chapterNumber === 1) {
+          book.title = makeBookTitle(theme, story.title);
+        }
+        saveState();
+        renderBooks();
+        renderActiveBook();
+        result.classList.add("visible");
+        composer.value = "";
+        composer.style.height = "auto";
+        updatePrompt();
+        document.querySelector(`#${getChapterId(book, story)}`).scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      async function generateWithApi({ book, chapterNumber, request, age, theme, profile }) {
+        try {
+          const response = await fetch("/api/generate-chapter", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              bookTitle: book.title,
+              chapterNumber,
+              request,
+              age,
+              theme,
+              minutes: profile.minutes,
+              previousChapters: book.chapters.map((chapter) => ({
+                number: chapter.number,
+                title: chapter.title,
+                summary: chapter.summary || chapter.paragraphs.slice(-2).join(" ")
+              }))
+            })
+          });
+
+          if (!response.ok) return null;
+          const data = await response.json();
+          if (!data || !Array.isArray(data.paragraphs) || !data.paragraphs.length) return null;
+          return data;
+        } catch {
+          return null;
+        }
+      }
+
+      function loadBooks() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          if (!Array.isArray(saved)) return [];
+          return saved.map((book, index) => ({
+            ...book,
+            number: book.number || index + 1,
+            title: book.title || `Livro ${index + 1}`,
+            palette: book.palette || bookPalettes[index % bookPalettes.length],
+            chapters: Array.isArray(book.chapters) ? book.chapters : []
+          }));
+        } catch {
+          return [];
+        }
+      }
+
+      function loadActiveBookId() {
+        try {
+          return localStorage.getItem(ACTIVE_BOOK_KEY) || "";
+        } catch {
+          return "";
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+          localStorage.setItem(ACTIVE_BOOK_KEY, activeBookId);
+        } catch {
+          // The in-memory version still works if browser storage is unavailable.
+        }
+      }
+
+      function makeBookTitle(theme, title) {
+        return title || `Livro de ${theme}`;
+      }
+
+      function buildChapterTitle(seed, details, chapterNumber) {
+        const baseTitle = details.name ? `${seed.title} de ${details.name}` : seed.title;
+        if (chapterNumber === 1) return baseTitle;
+        const chapterNames = [
+          "A trilha que mudou de lugar",
+          "O presente que respirava luz",
+          "A pergunta escondida",
+          "O mapa que só aparecia devagar",
+          "A promessa antes do sono",
+          "O brilho atrás da porta"
+        ];
+        return chapterNames[(chapterNumber - 2) % chapterNames.length];
+      }
+
+      function renderChapter(story, book) {
+        const chapter = document.createElement("article");
+        chapter.className = "chapter";
+        chapter.id = getChapterId(book, story);
+        chapter.innerHTML = `
+          <div class="user-prompt"><span>${escapeHtml(story.request)}</span></div>
+          <div class="story-output">
+            <div class="story-meta">
+              <span>Capítulo ${story.number}</span>
+              <span>${escapeHtml(story.age)}</span>
+              <span>${escapeHtml(story.theme)}</span>
+              <span>${story.minutes} min</span>
+              <span>leitura calma</span>
+            </div>
+            <h2>${escapeHtml(story.title)}</h2>
+            ${story.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+          </div>
+        `;
+        chaptersEl.appendChild(chapter);
+      }
+
+      function renderTimeline() {
+        const book = getActiveBook();
+        chapterNav.innerHTML = "";
+        if (!book || !book.chapters.length) {
+          chapterNav.classList.remove("visible");
+          return;
+        }
+
+        book.chapters.forEach((chapter) => {
+          const dot = document.createElement("button");
+          dot.className = `chapter-dot${chapter.number === book.chapters.length ? " active" : ""}`;
+          dot.type = "button";
+          dot.setAttribute("aria-label", `Ir para o capítulo ${chapter.number}`);
+          dot.addEventListener("click", () => {
+            document.querySelector(`#${getChapterId(book, chapter)}`).scrollIntoView({ behavior: "smooth", block: "start" });
+            document.querySelectorAll(".chapter-dot").forEach((item) => item.classList.remove("active"));
+            dot.classList.add("active");
+          });
+          chapterNav.appendChild(dot);
+        });
+        chapterNav.classList.add("visible");
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function getChapterId(book, story) {
+        return `${book.id}-chapter-${story.number}`;
+      }
+
+      function isStoryRequest(text) {
+        const lower = text.toLowerCase();
+        const storyWords = [
+          "história", "historia", "conto", "fábula", "fabula", "aventura",
+          "personagem", "era uma vez", "para dormir", "infantil", "criança", "crianca"
+        ];
+        const actionWords = ["crie", "criar", "gere", "gerar", "conte", "contar", "escreva", "inventar", "invente"];
+        return storyWords.some((word) => lower.includes(word)) || actionWords.some((word) => lower.includes(word));
+      }
+
+      function extractFreeTheme(text) {
+        const lower = text.toLowerCase();
+        const known = Object.keys(storyBank).find((theme) => lower.includes(theme.toLowerCase()));
+        if (known) return known;
+
+        const patterns = [
+          /(?:sobre|de|com)\s+([^.,;!?]+)/i,
+          /tema\s+([^.,;!?]+)/i,
+          /hist[oó]ria\s+(?:sobre|de|com)\s+([^.,;!?]+)/i
+        ];
+
+        for (const pattern of patterns) {
+          const match = text.match(pattern);
+          if (match) return tidyTheme(match[1]);
+        }
+
+        return "";
+      }
+
+      function tidyTheme(value) {
+        return value
+          .replace(/\b(para|uma|um|criança|crianca|de|anos|dormir|gentil|gentis)\b/gi, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .replace(/^./, (letter) => letter.toUpperCase())
+          .slice(0, 34) || "Tema livre";
+      }
+
+      function makeFreeSeed(theme) {
+        const safeTheme = theme || "Tema livre";
+        return {
+          title: `A pequena aventura de ${safeTheme.toLowerCase()}`,
+          place: `um lugar calmo onde ${safeTheme.toLowerCase()} parecia combinar com a luz da noite`,
+          friend: "um amigo gentil que falava baixinho",
+          object: "um pequeno sinal brilhante que mostrava o caminho",
+          lesson: "imaginar juntos deixa a noite mais leve",
+          ending: "A aventura ficou pequenininha, virou sonho, e descansou devagar até a manhã chegar."
+        };
+      }
+
+      function parseDetails(text) {
+        const lower = text.toLowerCase();
+        const nameMatch = text.match(/nome\s+([A-ZÁÀÂÃÉÊÍÓÔÕÚÇ][A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]+)/);
+        const minutesMatch = lower.match(/(\d+)\s*min/);
+
+        return {
+          name: nameMatch ? nameMatch[1] : "",
+          minutes: minutesMatch ? minutesMatch[1] : "",
+          sleepy: lower.includes("sonolento") || lower.includes("sono") || lower.includes("dormir"),
+          kindness: lower.includes("gentileza") || lower.includes("cuidado") || lower.includes("amizade")
+        };
+      }
+
+      function getAgeProfile(age, details) {
+        const base = age.startsWith("2")
+          ? { minutes: 4, style: "frases curtas, repetição suave e imagens muito claras", level: "toddler", paragraphs: 6 }
+          : age.startsWith("4")
+            ? { minutes: 8, style: "cenas simples com começo, meio e fim", level: "preschool", paragraphs: 9 }
+            : age.startsWith("6")
+              ? { minutes: 12, style: "mais aventura, diálogo e descoberta", level: "early-reader", paragraphs: 12 }
+              : { minutes: 16, style: "capítulo leve, mais detalhes e pequena virada", level: "chapter", paragraphs: 15 };
+
+        return {
+          ...base,
+          minutes: details.minutes || base.minutes
+        };
+      }
+
+      function buildStory(seed, details, age, profile, chapterNumber, previousChapter) {
+        const child = details.name || "Lumi";
+        const lesson = details.kindness ? "gentileza e cuidado" : seed.lesson;
+        const dayMarker = getDayMarker(chapterNumber);
+        const scene = getScene(seed, chapterNumber);
+        const wonder = getWonder(seed, chapterNumber);
+        const tinyProblem = getTinyProblem(seed, chapterNumber);
+        const callback = previousChapter
+          ? `${child} ainda lembrava do último brilho que havia guardado no peito. Ele parecia acordar sempre que a noite ficava quieta.`
+          : "";
+        const softClose = details.sleepy
+          ? "Cada som ficou menor. Cada luz ficou mais macia. O sono chegou sem pressa."
+          : "A noite ficou calma, como se estivesse sorrindo baixinho.";
+
+        const opening = chapterNumber === 1
+          ? `${child} estava quase dormindo quando percebeu uma luz pequena perto da janela. Ela não pulava, não piscava depressa; só brilhava como quem pede licença.`
+          : `${dayMarker}, quando o quarto ficou quieto de novo, a luz voltou. Dessa vez ela não estava na janela. Estava no chão, desenhando uma setinha macia.`;
+        const placeLine = chapterNumber === 1
+          ? `A setinha levou ${child} até ${scene}, um lugar que parecia ter sido feito para falar baixinho.`
+          : `${callback} Seguindo a setinha, ${child} chegou a ${scene}, que estava diferente da noite anterior.`;
+        const meeting = `Ali estava ${seed.friend}. Ele segurava ${seed.object} com muito cuidado, como quem carrega uma coisa importante demais para cair.`;
+        const firstStep = `${child} foi chegando devagar. Um passo, uma pausa, outro passo. O caminho parecia mais bonito quando ninguém tinha pressa.`;
+        const wonderLine = `Então ${wonder}. Por um instante, tudo ficou parado, esperando ${child} escolher o que fazer.`;
+        const problemLine = `${tinyProblem} ${seed.friend.split(",")[0]} olhou para ${child} com olhos de pergunta, e ${child} sentiu que podia ajudar.`;
+        const lessonLine = `Foi então que ${child} entendeu uma coisa simples: ${lesson}. A ideia ficou quentinha por dentro, como cobertor recém-arrumado.`;
+        const close = chapterNumber === 1
+          ? `${softClose} ${seed.ending}`
+          : `${softClose} Antes de fechar os olhos, ${child} guardou a continuação dentro do peito, porque a próxima noite já parecia saber um segredo.`;
+
+        if (profile.level === "toddler") {
+          return [
+            opening,
+            placeLine,
+            meeting,
+            wonderLine,
+            `Então ${child} ajudou devagar. Um passo. Outro passo. Tudo ficou seguro, macio e calminho.`,
+            lessonLine,
+            close
+          ];
+        }
+
+        if (profile.level === "preschool") {
+          return [
+            opening,
+            placeLine,
+            meeting,
+            firstStep,
+            wonderLine,
+            problemLine,
+            `Juntos, eles tentaram uma ideia pequena. Depois outra. A segunda não resolveu tudo, mas fez o caminho brilhar um pouquinho mais.`,
+            `Quando ${child} respirou fundo e escutou com atenção, percebeu uma resposta simples escondida no silêncio.`,
+            lessonLine,
+            close
+          ];
+        }
+
+        if (profile.level === "early-reader") {
+          return [
+            opening,
+            placeLine,
+            meeting,
+            `"Eu tentei entender sozinho", disse o amigo. ${child} olhou ao redor e respondeu: "Então hoje a gente entende junto."`,
+            firstStep,
+            wonderLine,
+            problemLine,
+            `Eles procuraram sinais pequenos: uma marca no chão, um som atrás da curva, uma sombra que parecia apontar para outro lado.`,
+            `No começo, ${child} achou que precisava acertar de primeira. Mas a noite não pediu pressa; pediu atenção.`,
+            `Então os dois fizeram um plano: seguir o brilho mais fraco, porque às vezes é ele que mostra o caminho mais seguro.`,
+            `O plano funcionou devagar. Não como uma mágica barulhenta, mas como uma porta que abre sem acordar ninguém.`,
+            lessonLine,
+            close
+          ];
+        }
+
+        return [
+          opening,
+          placeLine,
+          meeting,
+          `"Eu tentei resolver isso sozinho", contou o amigo. ${child} ouviu com atenção, porque algumas respostas só aparecem quando alguém escuta de verdade.`,
+          firstStep,
+          wonderLine,
+          problemLine,
+          `Eles seguiram procurando pistas que quase não pareciam pistas: um desenho torto, uma poeira brilhante, uma cor diferente no canto do caminho.`,
+          `${child} quis ir depressa no começo. Mas logo percebeu que a noite tinha seu próprio ritmo: dois passos, uma pausa, um olhar para cima.`,
+          `Quando veio a dúvida, ${child} segurou ${seed.object} com cuidado. O brilho ficou mais forte quando os dois caminharam lado a lado.`,
+          `Então fizeram um combinado: se o caminho ficasse escuro, parariam juntos; se ficasse claro, agradeceriam baixinho e continuariam.`,
+          `A resposta apareceu quando ninguém estava tentando mandar nela. Surgiu no meio de um silêncio bom, pequena e inteira.`,
+          lessonLine,
+          `Quando chegaram ao lugar certo, tudo se encaixou sem fazer alarde. Foi uma alegria tranquila, dessas que não precisam pular para serem grandes.`,
+          close
+        ];
+      }
+
+      function getDayMarker(chapterNumber) {
+        const days = [
+          "Na noite seguinte",
+          "Na outra noite",
+          "Quando mais um dia terminou",
+          "Depois de um dia cheio de pequenas coisas",
+          "Quando a lua voltou para o mesmo canto do céu"
+        ];
+        return days[(chapterNumber - 2) % days.length];
+      }
+
+      function getScene(seed, chapterNumber) {
+        const scenes = [
+          seed.place,
+          "uma clareira que tinha cheiro de travesseiro limpo",
+          "um caminho estreito onde as sombras pareciam dobradas com cuidado",
+          "um cantinho azul onde até o vento andava na ponta dos pés",
+          "uma ponte pequena feita de luz morna"
+        ];
+        return scenes[(chapterNumber - 1) % scenes.length];
+      }
+
+      function getWonder(seed, chapterNumber) {
+        const wonders = [
+          `um pontinho de luz saiu de ${seed.object} e desenhou uma curva no ar`,
+          "o chão fez um brilho redondo, como se tivesse acabado de lembrar de uma canção",
+          "uma pequena porta apareceu onde antes havia apenas sombra",
+          "três luzinhas se acenderam em fila, esperando serem seguidas",
+          "o silêncio ficou tão bonito que parecia uma manta estendida"
+        ];
+        return wonders[(chapterNumber - 1) % wonders.length];
+      }
+
+      function getTinyProblem(seed, chapterNumber) {
+        const problems = [
+          "Mas a curva sumiu antes que eles chegassem perto.",
+          "Só que a porta não abriu de primeira.",
+          "O brilho ficou fraquinho, quase do tamanho de uma gota.",
+          "O caminho se dividiu em dois, e os dois pareciam certos.",
+          "Uma pergunta apareceu no ar, mas ninguém sabia lê-la ainda."
+        ];
+        return problems[(chapterNumber - 1) % problems.length];
+      }
+    </script>
+  </body>
+</html>
